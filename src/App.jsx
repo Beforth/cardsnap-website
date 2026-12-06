@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { CONTACT, POLICY, UPDATED } from './content.js';
 
+const PLAY = 'https://play.google.com/store/apps/details?id=com.cardsnap.bizman&hl=en_IN';
+
 const TITLES = {
   '/': 'CardSnap: Business Card Scanner',
   '/privacy': 'Privacy policy · CardSnap',
@@ -202,7 +204,7 @@ function Home() {
           </p>
           <div className="actions">
             <a className="btn" href="#how">See it read a card</a>
-            <span className="soon">Coming soon to Google Play, for Android</span>
+            <a className="btn ghost" href={PLAY} target="_blank" rel="noopener noreferrer">Get it on Google Play</a>
           </div>
         </div>
         <HeroCard />
@@ -251,9 +253,10 @@ function Home() {
       </div>
 
       <section className="sec end">
-        <h2>Coming soon to Google Play.</h2>
+        <h2>Get CardSnap on Google Play.</h2>
         <div className="actions">
-          <a className="btn" href={`mailto:${CONTACT}?subject=CardSnap`}>Write to us</a>
+          <a className="btn" href={PLAY} target="_blank" rel="noopener noreferrer">Get it on Google Play</a>
+          <a className="btn ghost" href={`mailto:${CONTACT}?subject=CardSnap`}>Write to us</a>
           <Link className="btn ghost" to="/privacy">Privacy policy</Link>
         </div>
       </section>
