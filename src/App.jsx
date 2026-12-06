@@ -256,7 +256,7 @@ function Home() {
         <h2>Get CardSnap on Google Play.</h2>
         <div className="actions">
           <a className="btn" href={PLAY} target="_blank" rel="noopener noreferrer">Get it on Google Play</a>
-          <a className="btn ghost" href={`mailto:${CONTACT}?subject=CardSnap`}>Write to us</a>
+          <a className="btn ghost" href="https://www.beforth.in/contact" target="_blank" rel="noopener noreferrer">Write to us</a>
           <Link className="btn ghost" to="/privacy">Privacy policy</Link>
         </div>
       </section>
