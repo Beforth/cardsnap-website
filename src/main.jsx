@@ -13,5 +13,5 @@ const app = (
   </StrictMode>
 );
 // The built pages are already filled in (for crawlers); hydrate them. In dev the root is empty.
-if (root.hasChildNodes()) hydrateRoot(root, app);
+if (root.firstElementChild) hydrateRoot(root, app);
 else createRoot(root).render(app);

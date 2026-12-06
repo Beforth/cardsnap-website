@@ -13,6 +13,7 @@
   --night: oklch(0.19 0.02 262);
   --night-2: oklch(0.26 0.022 262);
   --stock: oklch(0.985 0.006 90);
+  --ease: cubic-bezier(.23, 1, .32, 1);
   --sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -25,8 +26,10 @@ a:hover { color: var(--blue); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* header */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px clamp(16px, 4vw, 48px); position: absolute; inset: 0 0 auto 0; z-index: 5; }
-.bar.solid { position: static; border-bottom: 1px solid var(--rule); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px clamp(16px, 4vw, 48px); position: fixed; inset: 0 0 auto 0; z-index: 5; border-bottom: 1px solid transparent; transition: transform 0.35s var(--ease), background-color 0.25s, border-color 0.25s; }
+.bar.stuck { background: var(--paper); border-bottom-color: var(--rule); }
+.bar.hide { transform: translateY(-100%); }
+.bar.solid { position: static; border-bottom-color: var(--rule); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
 .brand img { border-radius: 8px; display: block; }
 .bar nav { display: flex; gap: clamp(12px, 2.4vw, 28px); flex-wrap: wrap; }
@@ -40,7 +43,7 @@ a:hover { color: var(--blue); }
 .corners::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
 
 /* hero */
-.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: 96px clamp(16px, 5vw, 72px) 56px; max-width: 1400px; margin: 0 auto; }
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: 96px clamp(16px, 5vw, 72px) 56px; max-width: 1400px; margin: 0 auto; }
 .hero h1 { font-size: clamp(40px, 6.3vw, 92px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 24px; font-weight: 800; font-variation-settings: 'wdth' 90; }
 .hero p.lede { font-size: clamp(18px, 1.7vw, 22px); max-width: 30em; color: var(--ash); margin: 0 0 32px; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
@@ -125,3 +128,55 @@ main.page { max-width: 780px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) cl
   .more dl > div { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- motion ---------- */
+.progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; background: var(--blue); transform: scaleX(var(--p, 0)); transform-origin: left; z-index: 30; pointer-events: none; }
+
+/* headline: each word rises out of a mask, then the rest follows */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.05em 0.04em 0.12em; margin: -0.05em -0.04em -0.12em; }
+.w > span { display: inline-block; animation: rise 0.95s var(--ease) both; animation-delay: calc(var(--i) * 75ms + 120ms); }
+@keyframes rise { from { transform: translateY(108%); } }
+.hero p.lede { animation: up 0.8s var(--ease) 0.7s both; }
+.hero .actions { animation: up 0.8s var(--ease) 0.85s both; }
+@keyframes up { from { opacity: 0; transform: translateY(16px); } }
+.hero-card { animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+
+/* the card is read on a loop: a beam sweeps it while the fields light up one by one */
+.beam { position: absolute; inset: 0; pointer-events: none; border-bottom: 2px solid var(--blue); background: linear-gradient(to bottom, transparent, var(--blue-soft)); transform: translateY(-100%); opacity: 0; animation: sweep 5.2s linear infinite 2.2s; }
+@keyframes sweep {
+  0% { transform: translateY(-100%); opacity: 1; }
+  75% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(0); opacity: 0; }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+.hint { position: absolute; left: clamp(16px, 5vw, 72px); bottom: 24px; display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.hint i { width: 1px; height: 36px; background: var(--rule); position: relative; overflow: hidden; }
+.hint i::after { content: ''; position: absolute; inset: 0; background: var(--ink); animation: drip 1.8s var(--ease) infinite; }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* demo: faint grid drifts as you scroll, a rail tracks the three stages, the status chip pops on change */
+.cam::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(oklch(1 0 0 / 0.05) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.05) 1px, transparent 1px); background-size: 48px 48px; background-position: 0 var(--gy, 0); }
+.cam .status b { display: inline-block; animation: pop 0.32s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+.rail { position: relative; display: flex; justify-content: space-between; padding-top: 14px; margin: -4px 0 18px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.6 0.02 258); }
+.rail::before, .rail i { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: oklch(1 0 0 / 0.16); }
+.rail i { background: var(--blue); transform-origin: left; }
+.rail span { transition: color 0.3s; }
+.rail span.on { color: #fff; }
+
+/* sections ease in once as they arrive */
+[data-reveal] { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+[data-reveal].pre { opacity: 0; transform: translateY(28px); }
+
+.btn { transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.16s var(--ease); }
+.btn:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .w > span, .hero p.lede, .hero .actions, .hero-card, .beam, .hint i::after { animation: none; }
+  .beam { opacity: 0; }
+  .progress { display: none; }
+  [data-reveal] { transition: none; }
+}
+
+@media (max-width: 860px) { .hint { display: none; } }
